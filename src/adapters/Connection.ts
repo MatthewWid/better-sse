@@ -127,5 +127,5 @@ abstract class Connection {
 interface BuiltInConnectionOptions
 	extends Pick<SessionOptions, "statusCode" | "headers"> {}
 
-export type {ConnectionConstants, BuiltInConnectionOptions};
+export type {BuiltInConnectionOptions, ConnectionConstants};
 export {Connection};
