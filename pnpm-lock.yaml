@@ -11,9 +11,6 @@ importers:
       '@biomejs/biome':
         specifier: 2.6.9
         version: 2.6.9
-      '@tsconfig/node22':
-        specifier: ^22.0.7
-        version: 22.0.7
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7
@@ -607,9 +604,6 @@ packages:
     resolution: {integrity: sha512-abgfCvv47pWhokHJVs/2b8vsAsW9eqFh90jeSzCBV1XGNqI8FWXhi+uZgtnkImMdsFD/N9g5m/Ow9Yb65YeF/g==}
     cpu: [x64]
     os: [win32]
-
-  '@tsconfig/node22@22.0.7':
-    resolution: {integrity: sha512-xnYM5q+HTeLm+jRBIB7Mu61OyOmNpgzPmJuhwPODSyITDPIWVK2TXxn/+O5fJ4n/P0u/gPsgSyPw/Dl3Cz/L4g==}
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
@@ -2009,8 +2003,6 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.69.0':
     optional: true
-
-  '@tsconfig/node22@22.0.7': {}
 
   '@tybys/wasm-util@0.10.5':
     dependencies:
