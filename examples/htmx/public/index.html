@@ -1,0 +1,16 @@
+<!doctype html>
+<html>
+
+<head>
+	<meta charset="utf-8" />
+	<title>htmx - Better SSE</title>
+	<script src="/htmx/htmx.min.js"></script>
+	<script src="/htmx/ext/hx-sse.min.js"></script>
+</head>
+
+<body>
+	<p>The list grows oh so slowly:</p>
+	<ul hx-sse:connect="/sse" hx-swap="beforeend"></ul>
+</body>
+
+</html>
