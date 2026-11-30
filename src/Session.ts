@@ -99,7 +99,7 @@ interface DefaultSessionState {
 interface SessionEvents extends EventMap {
 	connected: () => void;
 	disconnected: () => void;
-	push: (data: unknown, eventName: string, eventId: string) => void;
+	push: (data: unknown, eventName: string | undefined, eventId: string) => void;
 }
 
 /**
@@ -364,7 +364,7 @@ class Session<State = DefaultSessionState> extends TypedEmitter<SessionEvents> {
 	/**
 	 * Push an event to the client.
 	 *
-	 * If no event name is given, the event name is set to `"message"`.
+	 * If no event name is given, no `event` field is written. {@link https://html.spec.whatwg.org/multipage/server-sent-events.html#dispatchMessage | Spec-compliant} clients will default the event name to `"message"`.
 	 *
 	 * If no event ID is given, the event ID (and thus the `lastId` property) is set to a randomly generated UUIDv4.
 	 *
@@ -378,7 +378,7 @@ class Session<State = DefaultSessionState> extends TypedEmitter<SessionEvents> {
 	 */
 	push = (
 		data: unknown,
-		eventName = "message",
+		eventName?: string,
 		eventId: string = crypto.randomUUID()
 	): this => {
 		if (!this.isConnected) {

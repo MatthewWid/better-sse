@@ -102,7 +102,7 @@ Now that we have an active session we can use it to *push* an event to the clien
 session.push("Hello world!", "ping")
 ```
 
-This will push the string `Hello world!` to the client as an event named `ping` (defaults to `message` if no name is given.)
+This will push the string `Hello world!` to the client as an event named `ping` (if no event name is given, the client defaults it to `message`.)
 
 <Aside title="createSession or createResponse?">
     <details>
