@@ -146,6 +146,14 @@ describe("push", () => {
 		expect(id).toHaveBeenCalledWith(eventId);
 		expect(dispatch).toHaveBeenCalled();
 	});
+
+	it("does not write an event field when no event name is given", () => {
+		const buffer = new EventBuffer();
+
+		buffer.push("test-data", undefined, "test-id");
+
+		expect(buffer.read()).toBe('id:test-id\ndata:"test-data"\n\n');
+	});
 });
 
 describe("clear", () => {
