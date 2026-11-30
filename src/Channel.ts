@@ -164,9 +164,9 @@ class Channel<
 }
 
 export type {
-	ChannelOptions,
 	BroadcastOptions,
 	ChannelEvents,
+	ChannelOptions,
 	DefaultChannelState,
 };
 export {Channel};

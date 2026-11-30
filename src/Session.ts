@@ -460,5 +460,5 @@ class Session<State = DefaultSessionState> extends TypedEmitter<SessionEvents> {
 	};
 }
 
-export type {SessionOptions, SessionEvents, DefaultSessionState};
+export type {DefaultSessionState, SessionEvents, SessionOptions};
 export {Session};
