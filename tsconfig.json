@@ -2,10 +2,9 @@
 	"extends": "@tsconfig/node22/tsconfig.json",
 	"compilerOptions": {
 		"sourceMap": true,
-		"declaration": true,
-		"declarationDir": "./build",
 		"isolatedModules": true,
-		"allowSyntheticDefaultImports": true
+		"allowSyntheticDefaultImports": true,
+		"rootDir": "./src"
 	},
 	"include": ["./src/**/*"]
 }
