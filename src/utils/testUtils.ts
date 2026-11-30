@@ -105,13 +105,13 @@ const createResponse = (
 });
 
 export {
-	createHttpServer,
-	createHttp2Server,
 	closeServer,
-	getUrl,
 	createEventSource,
-	waitForConnect,
-	getBuffer,
+	createHttp2Server,
+	createHttpServer,
 	createRequest,
 	createResponse,
+	getBuffer,
+	getUrl,
+	waitForConnect,
 };

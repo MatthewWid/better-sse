@@ -1,5 +1,5 @@
 {
-	"$schema": "https://biomejs.dev/schemas/2.3.10/schema.json",
+	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
 	"vcs": {
 		"enabled": true,
 		"clientKind": "git",
@@ -9,6 +9,7 @@
 	"files": {
 		"includes": [
 			"**",
+			"!**/*.md",
 			"!**/docs/src/content/snippets/**/*.ts",
 			"!**/docs/src/**/*.astro",
 			"!**/docs/.astro/**/*",
@@ -16,6 +17,18 @@
 		],
 		"ignoreUnknown": false
 	},
+	"overrides": [
+		{
+			"includes": ["examples/chat/public/index.html"],
+			"linter": {
+				"rules": {
+					"a11y": {
+						"noAutofocus": "off"
+					}
+				}
+			}
+		}
+	],
 	"formatter": {
 		"enabled": true,
 		"indentStyle": "tab",
@@ -34,7 +47,7 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true,
+			"preset": "recommended",
 			"correctness": {
 				"noUnusedVariables": "warn"
 			},

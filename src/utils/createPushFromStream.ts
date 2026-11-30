@@ -52,5 +52,5 @@ const createPushFromStream =
 		return true;
 	};
 
-export type {StreamOptions, PushFromStream};
+export type {PushFromStream, StreamOptions};
 export {createPushFromStream};
