@@ -5,7 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 0.17.0 - 2026-12-13
+
+### Added
+
+* Added the `Connection#disconnectSignal` property for custom [connection adapters](https://matthewwid.github.io/better-sse/guides/connection-adapters/) to provide the `AbortSignal` used to detect client disconnection. It defaults to the [`signal`](https://developer.mozilla.org/en-US/docs/Web/API/Request/signal) of the request.
 
 ### Changed
 
@@ -14,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+* Fixed Fetch sessions not detecting client disconnection when the response body was cancelled.
+* Fixed process crashing due to unhandled promise rejections from writing to or closing the response Fetch session.
 * Fixed Node HTTP/1 and HTTP/2 sessions not detecting client disconnection when the request body had been fully read before the session was created. Built-in adapters no longer treat request stream's [`close`](https://nodejs.org/api/http.html#event-close_2) event as a client disconnection.
 
 ## 0.16.1 - 2025-12-29
