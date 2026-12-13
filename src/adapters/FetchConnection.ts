@@ -2,6 +2,8 @@ import {type BuiltInConnectionOptions, Connection} from "./Connection";
 
 class FetchConnection extends Connection {
 	private static encoder = new TextEncoder();
+	private controller = new AbortController();
+	private disconnectAbortSignal: AbortSignal;
 	private writer: WritableStreamDefaultWriter;
 
 	url: URL;
@@ -19,9 +21,18 @@ class FetchConnection extends Connection {
 
 		this.request = request;
 
+		this.disconnectAbortSignal = AbortSignal.any([
+			request.signal,
+			this.controller.signal,
+		]);
+
 		const {readable, writable} = new TransformStream();
 
 		this.writer = writable.getWriter();
+
+		// Cancelling the response body (e.g. an `EventSource` reconnect or a closed tab)
+		// errors the writable stream without aborting the request signal.
+		this.writer.closed.catch(this.onWriteError);
 
 		this.response = new Response(readable, {
 			status:
@@ -40,17 +51,27 @@ class FetchConnection extends Connection {
 		}
 	}
 
+	get disconnectSignal(): AbortSignal {
+		return this.disconnectAbortSignal;
+	}
+
+	private onWriteError = (reason: unknown): void => {
+		this.controller.abort(reason);
+	};
+
 	sendHead = (): void => {
 		// noop
 	};
 
 	sendChunk = (chunk: string): void => {
 		const encoded = FetchConnection.encoder.encode(chunk);
-		this.writer.write(encoded);
+		this.writer.write(encoded).catch(this.onWriteError);
 	};
 
 	cleanup = (): void => {
-		this.writer.close();
+		this.writer.close().catch(() => {
+			// noop: already errored and disconnected at this point
+		});
 	};
 }
 

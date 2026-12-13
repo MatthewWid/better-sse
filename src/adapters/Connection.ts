@@ -95,6 +95,19 @@ abstract class Connection {
 	abstract request: Request;
 
 	/**
+	 * The signal that aborts when the connection has disconnected.
+	 *
+	 * The session listens to this signal to detect when the client has gone and cleanup is needed.
+	 *
+	 * Defaults to the abort signal of the `request` object.
+	 *
+	 * Override if your connection can detect disconnection from another source.
+	 */
+	get disconnectSignal(): AbortSignal {
+		return this.request.signal;
+	}
+
+	/**
 	 * Represents the response that will be sent to the client.
 	 *
 	 * You should populate its `status` and `headers` properties.
