@@ -2,10 +2,13 @@ import {once} from "node:events";
 import type http from "node:http";
 import http2 from "node:http2";
 import type {AddressInfo} from "node:net";
+import {Readable} from "node:stream";
+import {pipeline} from "node:stream/promises";
 import type {EventSource} from "eventsource";
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest";
 import {Connection} from "./adapters/Connection";
 import {FetchConnection} from "./adapters/FetchConnection";
+import {createChannel} from "./createChannel";
 import {EventBuffer} from "./EventBuffer";
 import {Session} from "./Session";
 import {
@@ -1130,6 +1133,63 @@ describe("fetch api", () => {
 
 			expect(decoded).toContain("ABC");
 		});
+
+		it("disconnects and deregisters from channels when the client disconnects", () =>
+			new Promise<void>((done) => {
+				server.on("request", async (req, res) => {
+					const channel = createChannel();
+
+					const session = new Session(
+						new Request(new URL(req.url ?? "/", getUrl(server))),
+						{keepAlive: 50}
+					);
+
+					await waitForConnect(session);
+
+					const deregisteredPromise = Promise.withResolvers<void>();
+
+					channel.once("session-deregistered", () => {
+						deregisteredPromise.resolve();
+					});
+
+					channel.register(session);
+
+					session.once("disconnected", async () => {
+						await deregisteredPromise.promise;
+
+						expect(session.isConnected).toBe(false);
+						expect(() => session.push(null)).toThrow("non-active session");
+
+						done();
+					});
+
+					const response = session.getResponse();
+
+					if (!response.body) {
+						throw new Error("Response body does not exist.");
+					}
+
+					res.writeHead(response.status, Object.fromEntries(response.headers));
+
+					await pipeline(Readable.fromWeb(response.body), res).catch(() => {
+						// Catch thrown error - leave for assertions to check
+					});
+				});
+
+				void (async () => {
+					const controller = new AbortController();
+
+					const response = await fetch(url, {signal: controller.signal});
+
+					if (!response.body) {
+						throw new Error("Response body does not exist.");
+					}
+
+					await response.body.getReader().read();
+
+					controller.abort();
+				})();
+			}));
 	});
 });
 

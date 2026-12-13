@@ -447,7 +447,15 @@ A [`Request`](https://developer.mozilla.org/en-US/docs/Web/API/Request) object r
 
 You should populate its [`url`](https://developer.mozilla.org/en-US/docs/Web/API/Request/url) property - likely with the same value as the [`url` property](#connectionurl) - its [`method`](https://developer.mozilla.org/en-US/docs/Web/API/Request/method) and its [`headers`](https://developer.mozilla.org/en-US/docs/Web/API/Request/headers) properties.
 
-You should populate its [`signal`](https://developer.mozilla.org/en-US/docs/Web/API/Request/signal) property with an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that gets triggered when the request *or* the response is closed, indicating to the session that the connection has disconnected.
+You should populate its [`signal`](https://developer.mozilla.org/en-US/docs/Web/API/Request/signal) property with an [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that gets triggered when the request *or* the response is closed, indicating to the session that the connection has disconnected. [`Connection#disconnectSignal`](#connectiondisconnectsignal-abortsignal) returns this signal by default.
+
+#### `Connection#disconnectSignal`: `AbortSignal`
+
+The [`AbortSignal`](https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal) that gets triggered when the connection has disconnected, prompting cleanup on the session and channel.
+
+Defaults to the [`signal`](https://developer.mozilla.org/en-US/docs/Web/API/Request/signal) of the [`request`](#connectionrequest-request) property.
+
+Override this if your connection can detect disconnection from another source.
 
 #### `Connection#response`: `Response`
 

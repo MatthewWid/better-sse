@@ -270,7 +270,7 @@ class Session<State = DefaultSessionState> extends TypedEmitter<SessionEvents> {
 			sanitizer: this.sanitize,
 		});
 
-		this.connection.request.signal.addEventListener(
+		this.connection.disconnectSignal.addEventListener(
 			"abort",
 			this.onDisconnected
 		);
@@ -305,7 +305,7 @@ class Session<State = DefaultSessionState> extends TypedEmitter<SessionEvents> {
 	};
 
 	private onDisconnected = () => {
-		this.connection.request.signal.removeEventListener(
+		this.connection.disconnectSignal.removeEventListener(
 			"abort",
 			this.onDisconnected
 		);
