@@ -1,8 +1,8 @@
 {
 	"compilerOptions": {
 		"lib": ["es2024", "ESNext.Array", "ESNext.Collection", "ESNext.Iterator"],
-		"module": "nodenext",
-		"moduleResolution": "node16",
+		"module": "esnext",
+		"moduleResolution": "bundler",
 		"target": "es2022",
 		"types": ["node"],
 		"strict": true,
