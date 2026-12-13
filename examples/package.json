@@ -10,7 +10,7 @@
 	"dependencies": {
 		"@koa/router": "^15.7.1",
 		"benchmark": "^2.1.4",
-		"better-sse": "^0.16.1",
+		"better-sse": "^0.17.0",
 		"easy-server-sent-events": "^1.0.14",
 		"eventsource": "^5.1.6",
 		"express": "^5.3.0",
