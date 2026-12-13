@@ -280,6 +280,20 @@ export default async function handler(
 }
 ```
 
+Next.js creates a new module scope for different requests. To share a channel, store it on `globalThis`:
+
+```typescript title="lib/channel.ts"
+import { createChannel, type Channel } from "better-sse"
+
+export type GlobalThisWithChannel = typeof globalThis & {
+    channel?: Channel
+}
+
+export const channel =
+    (globalThis as GlobalThisWithChannel).channel ??=
+    createChannel()
+```
+
 ### [Nest](https://nestjs.com/)
 
 #### [`@nestjs/platform-express`](https://www.npmjs.com/package/@nestjs/platform-express)
