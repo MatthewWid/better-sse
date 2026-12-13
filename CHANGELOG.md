@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 * `Session#push`, `Channel#broadcast` and `EventBuffer#push` no longer write an `event` field when no event name is given, instead of writing the default name `"message"`. Clients continue to dispatch these events as `"message"` per [the specification](https://html.spec.whatwg.org/multipage/server-sent-events.html#dispatchMessage). The `push` and `broadcast` events now emit `undefined` as the event name in this case.
+* Bump minimum supported Node.js version to 22.
 
 ### Fixed
 
