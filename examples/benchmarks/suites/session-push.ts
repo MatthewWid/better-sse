@@ -1,23 +1,22 @@
-import {createServer as createRawHttpServer} from "node:http";
 import {createSession, type Session} from "better-sse";
 import type {Response as ExpressResponse} from "express";
 import SSE, {type Client} from "sse";
 // @ts-expect-error SseChannel has no type declarations
 import SseChannel from "sse-channel";
-import {createEventSource} from "../lib/createEventSource";
+import {createClientPool} from "../lib/createClientPool";
 import {Suite} from "./Suite";
 
 export const suite = new Suite("Push events with sessions", async () => {
-	await suite.addBenchmark("better-sse", async (server, port, listen) => {
+	await suite.addBenchmark("better-sse", async ({app, listen}) => {
 		let session: Session;
 
-		server.get("/sse", async (req, res) => {
+		app.get("/sse", async (req, res) => {
 			session = await createSession(req, res);
 		});
 
-		await listen();
+		const port = await listen();
 
-		const eventSource = await createEventSource(port);
+		const clients = await createClientPool(port);
 
 		let count = 0;
 
@@ -25,23 +24,24 @@ export const suite = new Suite("Push events with sessions", async () => {
 			run: () => {
 				session.push(++count);
 			},
-			teardown: () => eventSource.close(),
+			clients,
 		};
 	});
 
-	await suite.addBenchmark("sse-channel", async (server, port, listen) => {
+	await suite.addBenchmark("sse-channel", async ({app, listen, onCleanup}) => {
 		const channel = new SseChannel({jsonEncode: true});
+		onCleanup(() => channel.close());
 
 		let res: ExpressResponse;
 
-		server.get("/sse", (req, _res) => {
+		app.get("/sse", (req, _res) => {
 			res = _res;
 			channel.addClient(req, res);
 		});
 
-		await listen();
+		const port = await listen();
 
-		const eventSource = await createEventSource(port);
+		const clients = await createClientPool(port);
 
 		let count = 0;
 
@@ -58,17 +58,12 @@ export const suite = new Suite("Push events with sessions", async () => {
 					[res]
 				);
 			},
-			teardown: () => eventSource.close(),
+			clients,
 		};
 	});
 
-	await suite.addBenchmark("sse", async (server) => {
-		const port = ++Suite.port;
-
-		// `sse` package cannot attach to an Express instance directly, so wrap with a raw Node HTTP server
-		const wrapper = createRawHttpServer(server);
-
-		const sse = new SSE(wrapper);
+	await suite.addBenchmark("sse", async ({server, listen}) => {
+		const sse = new SSE(server);
 
 		let client: Client;
 
@@ -76,15 +71,15 @@ export const suite = new Suite("Push events with sessions", async () => {
 			client = _client;
 		});
 
-		await new Promise<void>((resolve) => wrapper.listen(port, () => resolve()));
+		const port = await listen();
 
-		const eventSource = await createEventSource(port);
+		const clients = await createClientPool(port);
 
 		let count = 0;
 
 		return {
 			run: () => {
-				const stringified = (count++).toString();
+				const stringified = (++count).toString();
 
 				client.send({
 					event: "message",
@@ -92,7 +87,7 @@ export const suite = new Suite("Push events with sessions", async () => {
 					id: stringified,
 				});
 			},
-			teardown: () => eventSource.close(),
+			clients,
 		};
 	});
 });

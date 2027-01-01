@@ -5,6 +5,7 @@
 	"license": "MIT",
 	"scripts": {
 		"dev": "tsx watch $INIT_CWD/index.ts",
+		"test:benchmarks": "node --test benchmarks/verify.mjs",
 		"start": "tsx --max-old-space-size=3059 $INIT_CWD/index.ts"
 	},
 	"dependencies": {
