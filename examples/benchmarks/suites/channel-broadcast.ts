@@ -9,14 +9,14 @@ import {Suite} from "./Suite";
 export const suite = new Suite("Broadcast events with channels", async () => {
 	const numberOfClients = 10;
 
-	await suite.addBenchmark("better-sse", async (server, port, listen) => {
+	await suite.addBenchmark("better-sse", async ({app, listen}) => {
 		const channel = createChannel();
 
-		server.get("/sse", async (req, res) => {
+		app.get("/sse", async (req, res) => {
 			channel.register(await createSession(req, res));
 		});
 
-		await listen();
+		const port = await listen();
 
 		let count = 0;
 
@@ -24,20 +24,21 @@ export const suite = new Suite("Broadcast events with channels", async () => {
 			run: () => {
 				channel.broadcast(++count);
 			},
-			teardown: await createClientPool(port, numberOfClients),
+			clients: await createClientPool(port, numberOfClients),
 		};
 	});
 
-	await suite.addBenchmark("sse-channel", async (server, port, listen) => {
+	await suite.addBenchmark("sse-channel", async ({app, listen, onCleanup}) => {
 		let count = 0;
 
 		const channel = new SseChannel({jsonEncode: true});
+		onCleanup(() => channel.close());
 
-		server.get("/sse", (req, res) => {
+		app.get("/sse", (req, res) => {
 			channel.addClient(req, res);
 		});
 
-		await listen();
+		const port = await listen();
 
 		return {
 			run: () => {
@@ -49,30 +50,27 @@ export const suite = new Suite("Broadcast events with channels", async () => {
 					id: count,
 				});
 			},
-			teardown: await createClientPool(port, numberOfClients),
+			clients: await createClientPool(port, numberOfClients),
 		};
 	});
 
-	await suite.addBenchmark(
-		"easy-server-sent-events",
-		async (server, port, listen) => {
-			const {SSE, send} = EasySse({endpoint: "/sse"});
+	await suite.addBenchmark("easy-server-sent-events", async ({app, listen}) => {
+		const {SSE, send} = EasySse({endpoint: "/sse"});
 
-			server.get("/sse", (req, res, next) => {
-				SSE(req, res, next);
-				res.flushHeaders();
-			});
+		app.get("/sse", (req, res, next) => {
+			SSE(req, res, next);
+			res.flushHeaders();
+		});
 
-			await listen();
+		const port = await listen();
 
-			let count = 0;
+		let count = 0;
 
-			return {
-				run: () => {
-					send("all", "message", ++count);
-				},
-				teardown: await createClientPool(port, numberOfClients),
-			};
-		}
-	);
+		return {
+			run: () => {
+				send("all", "message", ++count);
+			},
+			clients: await createClientPool(port, numberOfClients),
+		};
+	});
 });

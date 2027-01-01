@@ -1,23 +1,22 @@
 import type {EventSource} from "eventsource";
 import {createEventSource} from "./createEventSource";
 
-export type CleanupClientPool = () => void;
-
 export const createClientPool = async (
 	port: number,
 	numberOfClients = 1
-): Promise<CleanupClientPool> => {
-	const listeners = new Set<Promise<EventSource>>();
+): Promise<EventSource[]> => {
+	const results = await Promise.allSettled(
+		Array.from({length: numberOfClients}, () => createEventSource(port))
+	);
+	const sources = results.flatMap((result) =>
+		result.status === "fulfilled" ? [result.value] : []
+	);
+	const failed = results.find((result) => result.status === "rejected");
 
-	for (let index = 0; index < numberOfClients; ++index) {
-		listeners.add(createEventSource(port));
+	if (failed) {
+		for (const source of sources) source.close();
+		throw failed.reason;
 	}
 
-	const sources = await Promise.all(listeners);
-
-	return () => {
-		for (const eventsource of sources) {
-			eventsource.close();
-		}
-	};
+	return sources;
 };
